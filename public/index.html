@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Govee Lights Control</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      padding: 40px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      max-width: 600px;
+      width: 100%;
+    }
+
+    h1 {
+      text-align: center;
+      color: #1e3c72;
+      margin-bottom: 10px;
+      font-size: 2.5rem;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #666;
+      margin-bottom: 40px;
+      font-size: 1rem;
+    }
+
+    .devices {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .device-card {
+      background: white;
+      border-radius: 15px;
+      padding: 25px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .device-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    .device-name {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 15px;
+      text-transform: capitalize;
+    }
+
+    .device-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .color-picker-section {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-top: 10px;
+    }
+
+    .color-picker-wrapper {
+      position: relative;
+      flex: 1;
+    }
+
+    input[type="color"] {
+      width: 100%;
+      height: 50px;
+      border: 2px solid #ddd;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+      padding: 0;
+      background: none;
+    }
+
+    input[type="color"]:hover {
+      border-color: #667eea;
+      transform: scale(1.02);
+    }
+
+    input[type="color"]:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-color {
+      background: linear-gradient(135deg, #f093fb 0%, #4facfe 100%);
+      color: white;
+      flex: 0 0 auto;
+      min-width: 120px;
+    }
+
+    .btn-color:hover:not(:disabled) {
+      transform: scale(1.02);
+      box-shadow: 0 6px 20px rgba(79, 172, 254, 0.4);
+    }
+
+    .btn-color:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .brightness-section {
+      margin-top: 15px;
+      padding-top: 15px;
+      border-top: 1px solid #eee;
+    }
+
+    .brightness-label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #666;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brightness-value {
+      font-size: 0.85rem;
+      color: #667eea;
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 8px;
+      border-radius: 5px;
+      background: #ddd;
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      transition: all 0.2s;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+      box-shadow: 0 4px 10px rgba(102, 126, 234, 0.4);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      cursor: pointer;
+      border: none;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      transition: all 0.2s;
+    }
+
+    input[type="range"]::-moz-range-thumb:hover {
+      transform: scale(1.1);
+      box-shadow: 0 4px 10px rgba(102, 126, 234, 0.4);
+    }
+
+    input[type="range"]:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    button {
+      flex: 1;
+      padding: 14px 24px;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-on {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .btn-on:hover:not(:disabled) {
+      transform: scale(1.02);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-on:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn-off {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      color: white;
+    }
+
+    .btn-off:hover:not(:disabled) {
+      transform: scale(1.02);
+      box-shadow: 0 6px 20px rgba(245, 87, 108, 0.4);
+    }
+
+    .btn-off:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .status {
+      text-align: center;
+      margin-top: 30px;
+      padding: 15px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      display: none;
+    }
+
+    .status.success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+
+    .status.error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+
+    .status.show {
+      display: block;
+      animation: fadeIn 0.3s;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .loading {
+      text-align: center;
+      color: #666;
+      padding: 20px;
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 25px;
+      }
+
+      h1 {
+        font-size: 2rem;
+      }
+
+      .device-name {
+        font-size: 1.25rem;
+      }
+
+      button {
+        padding: 12px 20px;
+        font-size: 0.9rem;
+      }
+
+      .color-picker-section {
+        flex-direction: column;
+      }
+
+      input[type="color"] {
+        height: 45px;
+      }
+
+      .btn-color {
+        width: 100%;
+        min-width: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Govee Lights</h1>
+    <p class="subtitle">Control your smart lights</p>
+
+    <div id="devices" class="devices">
+      <div class="loading">Loading devices...</div>
+    </div>
+
+    <div id="status" class="status"></div>
+  </div>
+
+  <script>
+    const API_BASE = '/api';
+
+    async function loadDevices() {
+      try {
+        const response = await fetch(`${API_BASE}/devices`);
+        const devices = await response.json();
+
+        const devicesContainer = document.getElementById('devices');
+        devicesContainer.innerHTML = '';
+
+        for (const [alias, device] of Object.entries(devices)) {
+          const card = document.createElement('div');
+          card.className = 'device-card';
+          
+          // Only show color picker and brightness for the lamp
+          const lampControlsHTML = alias === 'lamp' ? `
+              <div class="color-picker-section">
+                <div class="color-picker-wrapper">
+                  <input type="color" id="color-${alias}" value="#ffffff" />
+                </div>
+                <button class="btn-color" onclick="setDeviceColor('${alias}')">
+                  Set Color
+                </button>
+              </div>
+              <div class="brightness-section">
+                <div class="brightness-label">
+                  <span>Brightness</span>
+                  <span class="brightness-value" id="brightness-value-${alias}">50%</span>
+                </div>
+                <input 
+                  type="range" 
+                  id="brightness-${alias}" 
+                  min="0" 
+                  max="100" 
+                  value="50" 
+                  oninput="updateBrightnessValue('${alias}', this.value)"
+                  onchange="setDeviceBrightness('${alias}', this.value)"
+                />
+              </div>
+            ` : '';
+          
+          card.innerHTML = `
+            <div class="device-name">${alias}</div>
+            <div class="device-controls">
+              <div style="display: flex; gap: 12px;">
+                <button class="btn-on" onclick="controlDevice('${alias}', 'on')">
+                  Turn On
+                </button>
+                <button class="btn-off" onclick="controlDevice('${alias}', 'off')">
+                  Turn Off
+                </button>
+              </div>
+              ${lampControlsHTML}
+            </div>
+          `;
+          devicesContainer.appendChild(card);
+        }
+      } catch (error) {
+        showStatus('Failed to load devices', 'error');
+      }
+    }
+
+    async function controlDevice(alias, action) {
+      const buttons = document.querySelectorAll('button');
+      buttons.forEach(btn => btn.disabled = true);
+
+      try {
+        const response = await fetch(`${API_BASE}/device/${alias}/${action}`, {
+          method: 'POST'
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          showStatus(data.message, 'success');
+        } else {
+          showStatus(data.error || 'Failed to control device', 'error');
+        }
+      } catch (error) {
+        showStatus('Network error. Please check if the server is running.', 'error');
+      } finally {
+        buttons.forEach(btn => btn.disabled = false);
+      }
+    }
+
+    function hexToRgb(hex) {
+      const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+      return result ? {
+        r: parseInt(result[1], 16),
+        g: parseInt(result[2], 16),
+        b: parseInt(result[3], 16)
+      } : null;
+    }
+
+    async function setDeviceColor(alias) {
+      const buttons = document.querySelectorAll('button');
+      const colorInputs = document.querySelectorAll('input[type="color"]');
+      buttons.forEach(btn => btn.disabled = true);
+      colorInputs.forEach(input => input.disabled = true);
+
+      try {
+        const colorInput = document.getElementById(`color-${alias}`);
+        const hexColor = colorInput.value;
+        const rgb = hexToRgb(hexColor);
+
+        if (!rgb) {
+          showStatus('Invalid color format', 'error');
+          buttons.forEach(btn => btn.disabled = false);
+          colorInputs.forEach(input => input.disabled = false);
+          return;
+        }
+
+        console.log(`Setting color for ${alias}:`, rgb);
+
+        const response = await fetch(`${API_BASE}/device/${alias}/color`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            r: rgb.r,
+            g: rgb.g,
+            b: rgb.b
+          })
+        });
+
+        const data = await response.json();
+        console.log('Color API response:', data);
+
+        if (response.ok) {
+          showStatus(data.message, 'success');
+        } else {
+          const errorMsg = data.error || 'Failed to set color';
+          console.error('Color API error:', errorMsg);
+          showStatus(errorMsg, 'error');
+        }
+      } catch (error) {
+        console.error('Color control error:', error);
+        showStatus('Network error. Please check if the server is running.', 'error');
+      } finally {
+        buttons.forEach(btn => btn.disabled = false);
+        colorInputs.forEach(input => input.disabled = false);
+      }
+    }
+
+    function updateBrightnessValue(alias, value) {
+      const brightnessValueEl = document.getElementById(`brightness-value-${alias}`);
+      if (brightnessValueEl) {
+        brightnessValueEl.textContent = `${value}%`;
+      }
+    }
+
+    async function setDeviceBrightness(alias, brightness) {
+      const buttons = document.querySelectorAll('button');
+      const sliders = document.querySelectorAll('input[type="range"]');
+      buttons.forEach(btn => btn.disabled = true);
+      sliders.forEach(slider => slider.disabled = true);
+
+      try {
+        const brightnessNum = parseInt(brightness);
+        console.log(`Setting brightness for ${alias}:`, brightnessNum);
+
+        const response = await fetch(`${API_BASE}/device/${alias}/brightness`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            brightness: brightnessNum
+          })
+        });
+
+        const data = await response.json();
+        console.log('Brightness API response:', data);
+
+        if (response.ok) {
+          showStatus(data.message, 'success');
+        } else {
+          const errorMsg = data.error || 'Failed to set brightness';
+          console.error('Brightness API error:', errorMsg);
+          showStatus(errorMsg, 'error');
+        }
+      } catch (error) {
+        console.error('Brightness control error:', error);
+        showStatus('Network error. Please check if the server is running.', 'error');
+      } finally {
+        buttons.forEach(btn => btn.disabled = false);
+        sliders.forEach(slider => slider.disabled = false);
+      }
+    }
+
+    function showStatus(message, type) {
+      const statusEl = document.getElementById('status');
+      statusEl.textContent = message;
+      statusEl.className = `status ${type} show`;
+
+      setTimeout(() => {
+        statusEl.classList.remove('show');
+      }, 3000);
+    }
+
+    loadDevices();
+  </script>
+</body>
+</html>
